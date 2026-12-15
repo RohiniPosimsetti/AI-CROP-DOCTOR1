@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Disease detection | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="detection">Disease detection</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="plantHealthCheck">PLANT HEALTH CHECK</p>
+    <h1 data-i18n="detectTitle">Check a crop leaf</h1>
+    <p class="page-subtitle" data-i18n="detectSubtitle">Choose a clear leaf photo to send to the disease analysis model.</p>
+  </div>
+</section>
+
+{% if not model_ready %}
+<section class="notice-card warning-notice" role="status">
+  <span class="notice-icon">!</span>
+  <div>
+    <strong data-i18n="modelUnavailable">Trained disease model unavailable</strong>
+    <p data-i18n="modelUnavailableInstructions">The trained model could not be loaded. Check the Flask startup log and confirm <code>model/crop_model.keras</code> and <code>model/class_names.json</code> are available. No prediction will be fabricated.</p>
+    <a class="text-link" href="{{ url_for('results') }}" data-i18n="viewResultsPage">View prediction results →</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="detection-layout">
+  <article class="panel upload-panel">
+    <div class="panel-heading">
+      <div><h2 data-i18n="uploadLeaf">Upload a leaf image</h2><p data-i18n="imageHelp">Use a close, well-lit photo with the leaf in focus.</p></div>
+      <span class="step-pill"><span data-i18n="step">STEP</span> 01</span>
+    </div>
+    <form method="post" action="{{ url_for('detect') }}" enctype="multipart/form-data" id="upload-form" data-api-url="{{ url_for('predict_api') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="drop-zone" id="drop-zone" role="group" aria-labelledby="drop-zone-title">
+        <input class="upload-input" id="leaf-image" name="leaf_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required aria-label="Choose a crop leaf image">
+        <span class="upload-graphic">↥</span>
+        <strong id="drop-zone-title" data-i18n="dropImage">Drop a leaf photo here</strong>
+        <span class="upload-hint" data-i18n="fileTypes">JPG, JPEG, PNG or WebP · up to 10 MB</span>
+        <button class="button button-secondary browse-button" id="browse-files" type="button" data-i18n="browseFiles">Browse files</button>
+        <div class="file-preview" id="file-preview" aria-live="polite" hidden></div>
+        <p class="upload-error" id="upload-error" role="alert" hidden></p>
+      </div>
+      <div class="form-actions">
+        <p class="privacy-note"><span>◇</span><span data-i18n="privacyNote">Your image and result are saved to your private account after analysis.</span></p>
+        <button class="button button-primary" id="analyze-leaf" type="submit"><span data-i18n="analyzeLeaf">Analyze leaf</span><span>→</span></button>
+      </div>
+    </form>
+  </article>
+  <aside class="panel guidance-panel">
+    <div class="guidance-title"><span class="guidance-icon">✦</span><div><h2 data-i18n="photoTips">Photo tips</h2><p data-i18n="betterImage">A better image helps with a better check</p></div></div>
+    <ul class="tip-list">
+      <li><span>01</span><div><strong data-i18n="tipOneTitle">Choose a single leaf</strong><p data-i18n="tipOneText">Keep the affected leaf near the center.</p></div></li>
+      <li><span>02</span><div><strong data-i18n="tipTwoTitle">Use natural light</strong><p data-i18n="tipTwoText">Avoid harsh shadows and heavy filters.</p></div></li>
+      <li><span>03</span><div><strong data-i18n="tipThreeTitle">Keep it in focus</strong><p data-i18n="tipThreeText">Make spots, edges and textures visible.</p></div></li>
+    </ul>
+    <div class="model-status"><span class="status-dot {{ 'chat-ready-dot' if model_ready else 'muted-dot' }}"></span><span data-i18n="{{ 'modelReady' if model_ready else 'modelUnavailableShort' }}">{{ 'AI disease model ready' if model_ready else 'AI disease model unavailable' }}</span></div>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Prediction results | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="results">Prediction results</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="plantHealthCheck">PLANT HEALTH CHECK</p>
+    <h1 data-i18n="resultsTitle">Prediction results</h1>
+    <p class="page-subtitle" data-i18n="resultsSubtitle">Your analysis and next steps will show up here.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('detect') }}"><span>＋</span><span data-i18n="newScan">New crop scan</span></a>
+</section>
+{% if prediction %}
+  <div id="result-voice-data" hidden
+    data-crop="{{ prediction.crop_name or 'Unknown crop' }}"
+    data-disease="{{ prediction.disease_name or 'No disease label returned because the confidence was below the threshold' }}"
+    data-confidence="{{ prediction.confidence_percent }}"
+    data-uncertain="{{ 'true' if prediction.uncertain else 'false' }}"
+    data-symptoms="{{ prediction.guidance.symptoms if prediction.guidance else '' }}"
+    data-causes="{{ prediction.guidance.causes if prediction.guidance else '' }}"
+    data-treatment="{{ prediction.guidance.treatment if prediction.guidance else '' }}"
+    data-prevention="{{ prediction.guidance.prevention if prediction.guidance else '' }}">
+  </div>
+  {% if prediction.uncertain %}
+  <section class="panel result-empty-panel">
+    <div class="empty-state result-empty">
+      <img class="result-image" src="{{ prediction.image_url }}" alt="Uploaded crop leaf">
+      <p class="eyebrow" data-i18n="uncertainResult">UNCERTAIN RESULT</p>
+      <h2 data-i18n="noDiseaseLabel">No disease label returned</h2>
+      <p><span data-i18n="lowConfidence">The model confidence was</span> {{ prediction.confidence_percent }}%, <span data-i18n="belowThreshold">below the confidence threshold.</span> <span data-i18n="expertCheck">Retake a clear image or ask a local agricultural expert.</span></p>
+      <p class="result-meta">{{ prediction.original_filename }} · {{ prediction.created_at }}</p>
+      <div class="result-action-row">
+        <a class="button button-secondary" href="{{ url_for('download_report', prediction_id=prediction.id) }}" data-i18n="downloadReport">Download PDF report</a>
+        <a class="button button-primary" href="{{ url_for('detect') }}" data-i18n="tryAnother">Try another image</a>
+      </div>
+    </div>
+  </section>
+  {% else %}
+  <section class="result-detail-grid">
+    <article class="panel result-main">
+      <div class="result-photo-wrap"><img class="result-photo" src="{{ prediction.image_url }}" alt="Uploaded crop leaf"></div>
+      <div class="result-main-copy">
+        <p class="eyebrow" data-i18n="modelClassification">MODEL CLASSIFICATION</p>
+        <h2 data-translation-field="disease">{{ prediction.disease_name }}</h2>
+        <p class="result-crop" data-translation-field="crop">{{ prediction.crop_name }}</p>
+        <div class="confidence-row"><span data-i18n="modelConfidence">Model confidence</span><strong>{{ prediction.confidence_percent }}%</strong></div>
+        <div class="confidence-track"><span style="width: {{ prediction.confidence_percent }}%"></span></div>
+        <p class="confidence-disclaimer" data-i18n="confidenceDisclaimer">Softmax confidence is not a calibrated probability. Confirm important diagnoses with a local agricultural expert.</p>
+        <p class="result-meta">{{ prediction.original_filename }} · {{ prediction.created_at }}</p>
+        <a class="button button-secondary report-button" href="{{ url_for('download_report', prediction_id=prediction.id) }}" data-i18n="downloadReport">Download PDF report</a>
+      </div>
+    </article>
+    <article class="panel guidance-card">
+      <p class="eyebrow" data-i18n="fieldGuidance">FIELD GUIDANCE</p>
+      <h2 data-i18n="symptomsHeading">Symptoms to look for</h2>
+      <p data-translation-field="symptoms">{{ prediction.guidance.symptoms }}</p>
+      <h3 data-i18n="possibleCauses">Possible causes</h3>
+      <p data-translation-field="causes">{{ prediction.guidance.causes }}</p>
+      <h3 data-i18n="prevention">Prevention</h3>
+      <p data-translation-field="prevention">{{ prediction.guidance.prevention }}</p>
+      <h3 data-i18n="treatment">Treatment recommendations</h3>
+      <p data-translation-field="treatment">{{ prediction.guidance.treatment }}</p>
+      <div class="guidance-disclaimer" data-i18n="guidanceDisclaimer">This is general educational information, not a confirmed diagnosis or a substitute for local agricultural advice.</div>
+    </article>
+  </section>
+  {% endif %}
+  <section class="panel explanation-panel" id="explanation-panel"
+    data-translate-url="{{ url_for('translate_api') }}"
+    data-speech-url="{{ url_for('telugu_speech_api') }}">
+    <div>
+      <p class="eyebrow" data-i18n="voiceExplanation">VOICE EXPLANATION</p>
+      <h2 data-i18n="listenResult">Listen to this result</h2>
+    </div>
+    <div class="explanation-buttons">
+      <button class="button button-secondary" id="speak-english" type="button" data-i18n="listenEnglish">Listen in English</button>
+      <button class="button button-secondary" id="speak-telugu" type="button" data-i18n="listenTelugu">Listen in Telugu</button>
+      <button class="button button-primary" id="speech-play" type="button" data-i18n="play">Play</button>
+      <button class="button button-secondary" id="speech-pause" type="button" data-i18n="pause">Pause</button>
+      <button class="button button-secondary" id="speech-resume" type="button" data-i18n="resume">Resume</button>
+      <button class="button button-secondary" id="speech-stop" type="button" data-i18n="stop">Stop</button>
+    </div>
+    <p class="speech-status" id="speech-status" role="status" aria-live="polite"></p>
+    <audio id="telugu-audio" preload="none" hidden></audio>
+  </section>
+{% else %}
+<section class="panel result-empty-panel">
+  <div class="empty-state result-empty">
+    <span class="result-leaf" aria-hidden="true">⌁</span>
+    <p class="eyebrow" data-i18n="noAnalysis">NO ANALYSIS TO SHOW</p>
+    <h2 data-i18n="resultsEmptyTitle">A prediction will appear here after analysis is available.</h2>
+    <p data-i18n="resultsEmptyText">The crop disease model is not connected yet. No disease or treatment result has been generated.</p>
+    <a class="button button-primary" href="{{ url_for('detect') }}" data-i18n="goToDetection">Go to disease detection</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if prediction %}<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>{% endif %}
+{% endblock %}

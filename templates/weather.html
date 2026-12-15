@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Weather | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="weather">Weather</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="localConditions">LOCAL CONDITIONS</p>
+    <h1 data-i18n="weatherTitle">Weather for your growing area</h1>
+    <p class="page-subtitle" data-i18n="weatherSubtitle">Get current conditions for your growing area.</p>
+  </div>
+</section>
+<section class="weather-layout">
+  <article class="panel weather-panel">
+    <form method="get" action="{{ url_for('weather') }}" class="weather-search" id="weather-search-form" data-weather-url="{{ url_for('weather_api') }}">
+      <label for="city" data-i18n="locationLabel">Town or city</label>
+      <div class="search-row">
+        <span class="search-icon">⌖</span>
+        <input id="city" name="city" type="text" maxlength="100" placeholder="e.g. Vijayawada" data-i18n-placeholder="cityPlaceholder" value="{{ city }}" required>
+        <button type="submit" class="button button-primary"><span data-i18n="checkWeather">Check weather</span><span>→</span></button>
+      </div>
+    </form>
+    <div id="weather-page-result" aria-live="polite">
+    {% if weather_data %}
+    <div class="weather-current" aria-live="polite">
+      <div class="weather-current-heading">
+        <span class="weather-sun" aria-hidden="true">{{ weather_data.condition_icon|default('☁️') }}</span>
+        <div>
+          <p class="eyebrow" data-i18n="currentConditions">CURRENT CONDITIONS</p>
+          <h2>{{ weather_data.location.name }}{% if weather_data.location.admin1 %}, {{ weather_data.location.admin1 }}{% endif %}{% if weather_data.location.country %}, {{ weather_data.location.country }}{% endif %}</h2>
+          <p class="weather-observed"><span data-i18n="observedAt">Observed</span>: <time>{{ weather_data.observed_at }}{% if weather_data.location.timezone %} ({{ weather_data.location.timezone }}){% endif %}</time></p>
+        </div>
+      </div>
+      <div class="weather-metrics">
+        <div><span data-i18n="temperature">Temperature</span><strong>{{ weather_data.temperature.value }} {{ weather_data.temperature.unit }}</strong></div>
+        <div><span data-i18n="humidity">Humidity</span><strong>{{ weather_data.humidity.value }} {{ weather_data.humidity.unit }}</strong></div>
+        <div><span data-i18n="windSpeed">Wind speed</span><strong>{% if weather_data.wind_speed %}{{ weather_data.wind_speed.value }} {{ weather_data.wind_speed.unit }}{% else %}<span data-i18n="notAvailable">Not available</span>{% endif %}</strong></div>
+        <div><span data-i18n="conditions">Conditions</span><strong>{{ weather_data.condition }}</strong></div>
+        <div><span data-i18n="rainfall">Current precipitation</span><strong>{% if weather_data.precipitation is not none %}{{ weather_data.precipitation.amount }} {{ weather_data.precipitation.unit }}{% else %}<span data-i18n="notAvailable">Not available</span>{% endif %}</strong></div>
+      </div>
+      <div class="weather-guidance">
+        <h3 data-i18n="cropCareGuidance">General crop-care guidance</h3>
+        <ul>{% for tip in weather_data.guidance %}<li>{{ tip }}</li>{% endfor %}</ul>
+      </div>
+      <p class="weather-source"><span data-i18n="weatherSource">Source</span>: <a href="{{ weather_data.source_url }}" target="_blank" rel="noopener noreferrer">{{ weather_data.source }}</a></p>
+    </div>
+    {% elif weather_error %}
+    <div class="weather-empty weather-error-state" role="alert">
+      <span class="weather-sun" aria-hidden="true">!</span>
+      <p class="eyebrow" data-i18n="weatherLookupIssue">WEATHER LOOKUP ISSUE</p>
+      <h2><span data-i18n="weatherFor">Weather for</span> {{ city }}</h2>
+      <p>{{ weather_error }}</p>
+    </div>
+    {% else %}
+    <div class="weather-empty">
+      <span class="weather-sun" aria-hidden="true">☼</span>
+      <p class="eyebrow" data-i18n="weatherReady">LOCATION LOOKUP</p>
+      <h2 data-i18n="weatherEmptyTitle">Your local conditions start here.</h2>
+      <p data-i18n="weatherEmptyText">Enter a location above to see current weather reported for that area.</p>
+    </div>
+    {% endif %}
+    </div>
+  </article>
+  <aside class="panel weather-info">
+    <span class="info-icon">✦</span>
+    <h2 data-i18n="weatherMatters">Why weather matters</h2>
+    <p data-i18n="weatherMattersText">Local conditions can help guide irrigation and field planning. Always verify important decisions with trusted local forecasts.</p>
+    <div class="data-state"><span class="status-dot {{ 'chat-ready-dot' if weather_data else 'muted-dot' }}"></span><span data-i18n="{{ 'weatherLive' if weather_data else 'weatherSourceNote' }}">{{ 'Live conditions loaded from Open-Meteo' if weather_data else 'Weather data is retrieved when you search a location' }}</span></div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/weather.js') }}" defer></script>
+{% endblock %}

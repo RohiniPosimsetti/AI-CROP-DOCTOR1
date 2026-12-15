@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}AI Doctor | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="aiDoctor">AI Doctor</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="growerSupport">GROWER SUPPORT</p>
+    <h1 data-i18n="chatTitle">Ask the AI Doctor</h1>
+    <p class="page-subtitle" data-i18n="chatSubtitle">Agriculture information, with care and context.</p>
+  </div>
+</section>
+<section class="chat-layout">
+  <article class="panel chat-panel" id="chat-panel"
+    data-chat-url="{{ url_for('chat_api') }}"
+    data-voice-chat-url="{{ voice_chat_url }}"
+    data-history-url="{{ url_for('chat_history_api') }}"
+    data-clear-url="{{ url_for('clear_chat_api') }}"
+    data-ready="{{ 'true' if chatbot_ready else 'false' }}"
+    data-voice-enabled="true">
+    <div class="chat-header">
+      <span class="chat-avatar">✳</span>
+      <div>
+        <strong data-i18n="cropAssistant">Crop assistant</strong>
+        <small><span class="status-dot {{ 'chat-ready-dot' if chatbot_ready else 'muted-dot' }}"></span><span id="chat-status" data-i18n="{{ 'chatConnected' if chatbot_ready else 'chatNeedsKey' }}">{{ 'Groq API configured' if chatbot_ready else 'Add GROQ_API_KEY to .env' }}</span></small>
+      </div>
+      <button class="chat-clear-button" id="clear-chat" type="button" data-i18n="clearChat">Clear chat</button>
+    </div>
+    <div class="voice-controls">
+      <label>
+        <span data-i18n="questionLanguage">Question language</span>
+        <select id="voice-input-language" aria-label="Question language">
+          <option value="en">English</option>
+          <option value="te">తెలుగు</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="answerLanguage">Answer language</span>
+        <select id="voice-output-language" aria-label="Answer language">
+          <option value="en">English</option>
+          <option value="te">తెలుగు</option>
+        </select>
+      </label>
+      <button class="voice-button" id="start-voice" type="button" aria-label="Speak your question" data-i18n-aria-label="speakQuestion">
+        <span aria-hidden="true">🎙</span><span data-i18n="microphone">Microphone</span>
+      </button>
+    </div>
+    <div class="chat-messages" id="chat-messages" aria-live="polite" aria-relevant="additions text">
+      <div class="chat-empty" id="chat-empty">
+        <span class="chat-empty-icon">✳</span>
+        <strong data-i18n="chatWelcomeTitle">How can I help with your crops?</strong>
+        <p data-i18n="chatWelcomeText">Ask about symptoms, prevention, irrigation, soil, or responsible fertilizer use.</p>
+      </div>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <label class="sr-only" for="question" data-i18n="askQuestion">Ask a question</label>
+      <input id="question" name="question" type="text" maxlength="1500" placeholder="Ask about your crop..." data-i18n-placeholder="chatPlaceholder" autocomplete="off" required>
+      <button type="submit" class="send-button" id="send-question" aria-label="Send message" data-i18n-aria-label="sendMessage">↑</button>
+    </form>
+    <p class="voice-status" id="voice-status" role="status" aria-live="polite"></p>
+    <p class="voice-translation" id="voice-translation" hidden></p>
+    <p class="chat-disclaimer" data-i18n="chatDisclaimer">General guidance only. Do not use chat advice as a confirmed diagnosis or pesticide label instruction.</p>
+    <div class="chat-error" id="chat-error" role="alert" hidden></div>
+  </article>
+  <aside class="panel chat-side">
+    <span class="side-spark">✦</span>
+    <h2 data-i18n="goodQuestions">Topics you can ask about</h2>
+    <p data-i18n="promptExamples">Share useful context, such as your crop, growth stage and region.</p>
+    <ul class="prompt-list">
+      <li data-i18n="promptOne">Plant disease symptoms and prevention</li>
+      <li data-i18n="promptTwo">General irrigation and soil care</li>
+      <li data-i18n="promptThree">Responsible fertilizer use</li>
+    </ul>
+    <div class="soft-note" data-i18n="expertNote">AI suggestions support—not replace—local agricultural expertise. Never use an AI response as pesticide dosage instructions.</div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice.js') }}" defer></script>
+{% endblock %}

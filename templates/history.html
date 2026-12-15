@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Prediction history | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="history">Prediction history</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="yourRecords">YOUR RECORDS</p>
+    <h1 data-i18n="historyTitle">Prediction history</h1>
+    <p class="page-subtitle" data-i18n="historySubtitle">Review completed crop checks saved to your account.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('detect') }}"><span>＋</span><span data-i18n="newScan">New crop scan</span></a>
+</section>
+<section class="panel history-panel">
+  <div class="history-toolbar">
+    <div><h2 data-i18n="allPredictions">All predictions</h2><p data-i18n="historyNotConnected">Completed analyses saved to your private account.</p></div>
+  </div>
+  <div class="history-table-wrap">
+    <table class="history-table">
+      <thead><tr><th data-i18n="cropImage">CROP / IMAGE</th><th data-i18n="prediction">PREDICTION</th><th data-i18n="date">DATE</th><th data-i18n="confidence">CONFIDENCE</th><th data-i18n="report">REPORT</th><th></th></tr></thead>
+      <tbody>
+        {% for prediction in predictions %}
+        <tr>
+          <td><a class="history-image-link" href="{{ url_for('prediction_result', prediction_id=prediction.id) }}"><img class="history-image" src="{{ url_for('uploaded_image', prediction_id=prediction.id) }}" alt=""><span>{{ prediction.original_filename }}</span></a></td>
+          <td>{% if prediction.uncertain %}<span class="uncertain-badge" data-i18n="uncertain">Uncertain</span>{% else %}{{ prediction.predicted_class.replace('___', ' · ').replace('_', ' ') }}{% endif %}</td>
+          <td>{{ prediction.created_at }}</td>
+          <td><span class="history-confidence">{{ (prediction.confidence * 100)|round(1) }}%</span></td>
+          <td><a class="text-link" href="{{ url_for('download_report', prediction_id=prediction.id) }}" data-i18n="download">Download PDF</a></td>
+          <td><a class="text-link" href="{{ url_for('prediction_result', prediction_id=prediction.id) }}" data-i18n="view">View →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><div class="empty-state history-empty"><span class="empty-illustration" aria-hidden="true">◷</span><strong data-i18n="historyEmpty">No saved predictions yet</strong><p data-i18n="historyEmptyText">Once real predictions are stored, they will be listed here.</p><a class="text-link" href="{{ url_for('detect') }}"><span data-i18n="startFirstScan">Start your first scan</span> →</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

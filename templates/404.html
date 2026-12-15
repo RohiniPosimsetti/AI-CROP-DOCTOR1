@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | AI Crop Doctor</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="error-page">
+  <main class="error-card">
+    <p class="eyebrow">404 · PAGE NOT FOUND</p>
+    <h1>This page isn't here.</h1>
+    <p>Check the address, or return to the AI Crop Doctor homepage.</p>
+    <a class="home-link" href="{{ url_for('home') }}">Return home</a>
+  </main>
+</body>
+</html>

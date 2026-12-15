@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create farmer account | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="register">Create account</span>{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <p class="eyebrow" data-i18n="farmerRegistration">FARMER REGISTRATION</p>
+    <h1 data-i18n="registerHeading">Create your farmer account</h1>
+    <p class="page-subtitle" data-i18n="registerSubtitle">Keep your crop checks and reports private to your account.</p>
+  </div>
+  <form class="panel auth-form" method="post" action="{{ url_for('register') }}" accept-charset="UTF-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name" data-i18n="fullName">Full name</label>
+    <input id="full_name" name="full_name" type="text" maxlength="100" autocomplete="name" value="{{ values.full_name }}" required>
+    <label for="register_email" data-i18n="email">Email address</label>
+    <input id="register_email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ values.email }}" required>
+    <label for="mobile_number" data-i18n="mobileNumber">Mobile number</label>
+    <input id="mobile_number" name="mobile_number" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="{{ values.mobile_number }}" required>
+    <label for="register_password" data-i18n="password">Password</label>
+    <input id="register_password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <small class="field-hint" data-i18n="passwordHint">Use at least 8 characters.</small>
+    <label for="confirm_password" data-i18n="confirmPassword">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <button class="button button-primary auth-submit" type="submit" data-i18n="createAccount">Create account</button>
+    <p class="auth-switch"><span data-i18n="alreadyRegistered">Already registered?</span> <a href="{{ url_for('login') }}" data-i18n="loginHere">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

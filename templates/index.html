@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}AI Crop Doctor | Plant health, made clearer{% endblock %}
+{% block breadcrumb %}<span data-i18n="home">Home</span>{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-copy">
+    <p class="eyebrow"><span class="hero-spark">✦</span> <span data-i18n="landingEyebrow">SMARTER PLANT CARE STARTS HERE</span></p>
+    <h1><span data-i18n="landingTitle">A healthier harvest</span><br><span class="title-accent" data-i18n="landingTitleAccent">begins with one leaf.</span></h1>
+    <p class="landing-description" data-i18n="landingDescription">A thoughtful workspace for checking crop health, exploring plant care guidance, and keeping your growing journey organized.</p>
+    <div class="landing-actions">
+      <a class="button button-primary button-large" href="{{ url_for('dashboard') }}"><span data-i18n="openDashboard">Open dashboard</span><span>→</span></a>
+      <a class="button button-secondary button-large" href="{{ url_for('detect') }}"><span class="button-upload">↥</span><span data-i18n="tryDetection">Try disease detection</span></a>
+    </div>
+    <div class="landing-assurance"><span class="assurance-check">✓</span><span data-i18n="honestNotice">Clear status indicators. No made-up predictions.</span></div>
+  </div>
+  <div class="landing-art" aria-label="Illustration of a green leaf" role="img">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-card art-card-top"><span class="mini-icon">✦</span><span><strong data-i18n="plantInsight">Plant insights</strong><small data-i18n="whenReady">When AI is connected</small></span></div>
+    <svg class="hero-leaf" viewBox="0 0 300 340" aria-hidden="true">
+      <defs><linearGradient id="leafGradient" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a7ca83"/><stop offset="1" stop-color="#34744b"/></linearGradient></defs>
+      <path d="M253 31C161 35 63 67 44 156c-15 69 21 135 81 140 86 8 130-117 128-265Z" fill="url(#leafGradient)"/>
+      <path d="M48 292c44-82 93-139 172-205M103 211l-41-48m75 11 2-65m-4 143 61 8m-27-67 58-9" fill="none" stroke="#edf4df" stroke-linecap="round" stroke-width="5" opacity=".8"/>
+    </svg>
+    <div class="art-card art-card-bottom"><span class="health-ring">✓</span><span><strong data-i18n="careFirst">Care comes first</strong><small data-i18n="clearPractical">Clear, practical, transparent</small></span></div>
+  </div>
+</section>
+<section class="landing-features">
+  <article><span class="feature-icon feature-green">◎</span><div><h2 data-i18n="featureScanTitle">Crop health checks</h2><p data-i18n="featureScanText">A dedicated place to prepare a leaf image for analysis.</p></div></article>
+  <article><span class="feature-icon feature-cream">✳</span><div><h2 data-i18n="featureGuidanceTitle">Grower guidance</h2><p data-i18n="featureGuidanceText">A future AI assistant designed around agriculture questions.</p></div></article>
+  <article><span class="feature-icon feature-sage">◷</span><div><h2 data-i18n="featureHistoryTitle">Your field notes</h2><p data-i18n="featureHistoryText">Review completed crop checks saved locally in your workspace.</p></div></article>
+</section>
+{% if disease_model_ready and chatbot_ready %}
+  {% set setup_status_key = "setupStatusAllReady" %}
+  {% set setup_status_text = "Disease model and AI chat are ready. Weather uses live Open-Meteo data." %}
+{% elif disease_model_ready %}
+  {% set setup_status_key = "setupStatusModelReady" %}
+  {% set setup_status_text = "Disease model ready. AI chat needs configuration. Weather uses live Open-Meteo data." %}
+{% elif chatbot_ready %}
+  {% set setup_status_key = "setupStatusChatReady" %}
+  {% set setup_status_text = "Disease model unavailable. AI chat is ready. Weather uses live Open-Meteo data." %}
+{% else %}
+  {% set setup_status_key = "setupStatusUnavailable" %}
+  {% set setup_status_text = "Disease model unavailable. AI chat needs configuration. Weather uses live Open-Meteo data." %}
+{% endif %}
+<div class="landing-status"><span class="status-dot {{ 'chat-ready-dot' if disease_model_ready else 'muted-dot' }}"></span><span data-i18n="{{ setup_status_key }}">{{ setup_status_text }}</span></div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | AI Crop Doctor{% endblock %}
+{% block breadcrumb %}<span data-i18n="dashboard">Dashboard</span>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="overview">YOUR FIELD OVERVIEW</p>
+    <h1><span data-i18n="welcomeBack">Welcome back</span>, {{ current_farmer.full_name }}</h1>
+    <p class="page-subtitle" data-i18n="dashboardSubtitle">Your plant health workspace, ready when you are.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('detect') }}"><span>＋</span><span data-i18n="newScan">New crop scan</span></a>
+</section>
+
+<section class="stat-grid" aria-label="Crop scan summary" data-i18n-aria-label="scanSummary">
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon green">◎</span><span class="stat-period" data-i18n="allTime">ALL TIME</span></div>
+    <p class="stat-label" data-i18n="totalScans">Total crop scans</p>
+    <div class="stat-value">{{ summary.total }}</div>
+    <p class="stat-note" data-i18n="savedAnalyses">Saved image analyses</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon mint">✓</span><span class="stat-period" data-i18n="allTime">ALL TIME</span></div>
+    <p class="stat-label" data-i18n="healthyCrops">Healthy crops</p>
+    <div class="stat-value">{{ summary.healthy }}</div>
+    <p class="stat-note" data-i18n="modelHealthy">Model classified as healthy</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span class="stat-icon amber">⌁</span><span class="stat-period" data-i18n="allTime">ALL TIME</span></div>
+    <p class="stat-label" data-i18n="diseaseDetections">Disease detections</p>
+    <div class="stat-value">{{ summary.disease }}</div>
+    <p class="stat-note" data-i18n="modelDiseased">Non-healthy model classifications</p>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel dashboard-weather-panel" id="dashboard-weather" data-weather-url="{{ url_for('weather_api') }}" data-weather-page-url="{{ url_for('weather') }}">
+    <div class="panel-heading">
+      <div><h2 data-i18n="weatherOverview">Weather overview</h2><p data-i18n="dashboardWeatherHint">Look up current conditions for a town or city.</p></div>
+      <span class="weather-card-icon" aria-hidden="true">☼</span>
+    </div>
+    <form class="dashboard-weather-search" id="dashboard-weather-form">
+      <label class="sr-only" for="dashboard-city" data-i18n="locationLabel">Town or city</label>
+      <input id="dashboard-city" name="location" type="text" maxlength="100" placeholder="e.g. Vijayawada" data-i18n-placeholder="cityPlaceholder" required>
+      <button class="button button-primary" type="submit" data-i18n="checkWeather">Check weather</button>
+    </form>
+    <div id="dashboard-weather-result" class="dashboard-weather-result" aria-live="polite">
+      <p class="weather-placeholder" data-i18n="dashboardWeatherPrompt">Enter a location to retrieve current weather.</p>
+    </div>
+    <a class="text-link" href="{{ url_for('weather') }}"><span data-i18n="openWeatherPage">Open weather details</span> <span>→</span></a>
+  </article>
+  <article class="panel recent-panel">
+    <div class="panel-heading">
+      <div><h2 data-i18n="recentActivities">Recent activities</h2><p data-i18n="latestPlantChecks">Your latest completed plant health checks</p></div>
+      <a class="text-link" href="{{ url_for('history') }}"><span data-i18n="viewHistory">View history</span> <span>→</span></a>
+    </div>
+    {% if recent_predictions %}
+    <div class="recent-prediction-list">
+      {% for prediction in recent_predictions %}
+      <a class="recent-prediction" href="{{ url_for('prediction_result', prediction_id=prediction.id) }}">
+        <img src="{{ url_for('uploaded_image', prediction_id=prediction.id) }}" alt="">
+        <span><strong>{{ prediction.original_filename }}</strong><small>{% if prediction.uncertain %}Uncertain{% else %}{{ prediction.predicted_class.replace('___', ' · ').replace('_', ' ') }}{% endif %}</small></span>
+        <span class="recent-arrow">→</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-illustration" aria-hidden="true">⌁</span>
+      <strong data-i18n="noPredictions">No predictions yet</strong>
+      <p data-i18n="firstScanHint">Your completed plant checks will appear here.</p>
+      <a class="text-link" href="{{ url_for('detect') }}"><span data-i18n="startFirstScan">Start your first scan</span> <span>→</span></a>
+    </div>
+    {% endif %}
+  </article>
+  <article class="panel quick-panel">
+    <div class="panel-heading"><div><h2 data-i18n="quickActions">Quick actions</h2><p data-i18n="getStarted">Choose where to start</p></div></div>
+    <a class="action-card upload-action" href="{{ url_for('detect') }}">
+      <span class="action-icon">↥</span><span><strong data-i18n="quickDiseaseDetection">Quick disease detection</strong><small data-i18n="checkLeafHealth">Check a leaf's health</small></span><span class="action-arrow">→</span>
+    </a>
+    <a class="action-card chat-action" href="{{ url_for('chatbot') }}">
+      <span class="action-icon">✳</span><span><strong data-i18n="aiAgricultureAssistant">AI agriculture assistant</strong><small data-i18n="{{ 'chatConnected' if chatbot_ready else 'chatNeedsKey' }}">{{ 'Groq API configured' if chatbot_ready else 'Add GROQ_API_KEY to enable replies' }}</small></span><span class="action-arrow">→</span>
+    </a>
+    <a class="action-card weather-action" href="{{ url_for('weather') }}">
+      <span class="action-icon">☼</span><span><strong data-i18n="checkWeather">Check local weather</strong><small data-i18n="weatherPlanning">Weather-aware crop planning</small></span><span class="action-arrow">→</span>
+    </a>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/weather.js') }}" defer></script>
+{% endblock %}
